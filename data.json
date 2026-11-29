@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-11-20T13:18:00+00:00",
+  "updated_at": "2026-11-29T12:59:33.733Z",
   "currency": "EUR",
   "status": "on_track",
-  "official_financial_assets": 661597.63229068,
-  "core_fire": 656339.63229068,
-  "etfs": 226959.63229068,
-  "pension": 429380,
-  "target_today": 668333.3333333334,
+  "official_financial_assets": 659670.51549551,
+  "core_fire": 654412.51549552,
+  "etfs": 231295.51549552,
+  "pension": 423117,
+  "target_today": 670733.3333333334,
   "final_target": 1004000,
   "contribution_plan": {
     "etfs_monthly": 2000,
@@ -209,6 +209,14 @@
       "target": 668333.3333333334,
       "etfs": 226959.63229068,
       "pension": 429380
+    },
+    {
+      "date": "2026-11-29T12:59:33.733Z",
+      "label": "29 Nov",
+      "actual": 654412.51549552,
+      "target": 670733.3333333334,
+      "etfs": 231295.51549552,
+      "pension": 423117
     }
   ],
   "milestones": [
@@ -475,7 +483,18 @@
       "core": 1004000
     }
   ],
-  "sync_warnings": [],
+  "sync_warnings": [
+    {
+      "institution_name": "Degiro",
+      "reason": "outdated",
+      "last_successful_sync_at": "2026-11-21T15:29:37.046Z"
+    },
+    {
+      "institution_name": "Trading212",
+      "reason": "outdated",
+      "last_successful_sync_at": "2026-11-20T13:25:04.781Z"
+    }
+  ],
   "projection": {
     "conservative_rate_annual": 0.04,
     "label": "Conservative 4%",
