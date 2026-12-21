@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-12T08:38:15+00:00",
+  "updated_at": "2026-12-21T17:36:31+00:00",
   "currency": "EUR",
   "status": "on_track",
-  "official_financial_assets": 681583.18432251,
-  "core_fire": 676325.18432251,
-  "etfs": 231249.18432251,
-  "pension": 445076,
-  "target_today": 674135.4838709678,
+  "official_financial_assets": 684064.20648115,
+  "core_fire": 678806.20648115,
+  "etfs": 238056.20648115,
+  "pension": 440750,
+  "target_today": 676419.3548387097,
   "final_target": 1004000,
   "contribution_plan": {
     "etfs_monthly": 2000,
@@ -241,6 +241,14 @@
       "target": 674135.4838709678,
       "etfs": 231249.18432251,
       "pension": 445076
+    },
+    {
+      "date": "2026-12-21T17:36:31+00:00",
+      "label": "21 Dec",
+      "actual": 678806.20648115,
+      "target": 676419.3548387097,
+      "etfs": 238056.20648115,
+      "pension": 440750
     }
   ],
   "milestones": [
@@ -507,27 +515,7 @@
       "core": 1004000
     }
   ],
-  "sync_warnings": [
-    {
-      "connection_id": "165e0d9c-dcf5-416f-94bc-b4c68dd977ad",
-      "institution_name": "Degiro",
-      "reason": "outdated",
-      "last_successful_sync_at": "2026-11-21T15:29:37.046Z",
-      "account_ids": [
-        "5601ad7e-c2c1-4134-b7d0-af2c521a96f8"
-      ]
-    },
-    {
-      "connection_id": "019d2758-fb88-49ef-a71b-493c2b7c7483",
-      "institution_name": "Trading212",
-      "reason": "outdated",
-      "last_successful_sync_at": "2026-12-01T15:34:14.020Z",
-      "account_ids": [
-        "5a0edb4a-94e8-4409-9266-ef23595cfa33",
-        "afc31ce1-3d7a-4d9a-b8d0-28e160e2dea6"
-      ]
-    }
-  ],
+  "sync_warnings": [],
   "projection": {
     "conservative_rate_annual": 0.04,
     "label": "Conservative 4%",
