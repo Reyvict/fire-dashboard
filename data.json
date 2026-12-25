@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-23T13:08:30+00:00",
+  "updated_at": "2026-12-25T17:14:44+00:00",
   "currency": "EUR",
   "status": "on_track",
-  "official_financial_assets": 688505.7202117,
-  "core_fire": 683247.7202117,
-  "etfs": 238491.7202117,
-  "pension": 444756,
-  "target_today": 676935.4838709678,
+  "official_financial_assets": 692240.98915943,
+  "core_fire": 686982.98915943,
+  "etfs": 240482.98915943,
+  "pension": 446500,
+  "target_today": 677451.6129032258,
   "final_target": 1004000,
   "contribution_plan": {
     "etfs_monthly": 2000,
@@ -257,6 +257,14 @@
       "target": 676935.4838709678,
       "etfs": 238491.7202117,
       "pension": 444756
+    },
+    {
+      "date": "2026-12-25T17:14:44+00:00",
+      "label": "25 Dec",
+      "actual": 686982.98915943,
+      "target": 677451.6129032258,
+      "etfs": 240482.98915943,
+      "pension": 446500
     }
   ],
   "milestones": [
