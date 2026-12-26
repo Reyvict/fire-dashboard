@@ -20,6 +20,12 @@ const server = http.createServer((req,res)=>{
   const page=await browser.newPage();const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.FIRE_TEST_URL||`http://127.0.0.1:${server.address().port}/`);
+  await page.waitForFunction(()=>window.__fireData&&document.querySelector('#modelTests').textContent.includes('passed'));
+  const current=await page.evaluate(()=>({core:window.__fireData.core_fire,assets:window.__fireData.etfs+window.__fireData.pension+(window.__fireData.accessible_cash||0),cashLabel:document.querySelector('#accessibleCash').textContent,cashWidth:document.querySelector('#cashBar').style.width,adjustment:document.querySelector('#ownershipNote').textContent}));
+  assert(Math.abs(current.core-current.assets)<.01,'Adjusted FIRE components reconcile in the browser');
+  assert.match(current.cashLabel,/Capital acessível/);
+  assert(current.cashWidth,'Cash bar must be rendered');
+  assert.match(current.adjustment,/Ajuste de titularidade/);
   await page.click('#retirementTabBtn');
   await page.waitForFunction(()=>document.querySelector('#rCalculationStatus').textContent.includes('Calculating'));
   const start=Date.now();await page.click('#fireTabBtn');

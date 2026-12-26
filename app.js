@@ -1,6 +1,8 @@
 const k=v=>'€'+(v/1000).toFixed(1)+'k';
 const fmt=v=>v>=1000000?'€'+(v/1000000).toFixed(3)+'m':k(v);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const accessibleCash=d=>Math.max(0,Number(d.accessible_cash)||0);
+const growthCore=d=>d.core_fire-accessibleCash(d);
 const parseMonth=s=>{const [mon,yy]=s.split('/');const map={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};return new Date(Date.UTC(2000+Number(yy),map[mon],15));};
 
 fetch('data.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
@@ -19,10 +21,11 @@ fetch('data.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
  document.querySelector('#marginShort').textContent=(margin>=0?'+':'-')+k(Math.abs(margin))+(margin>=0?' ahead':' behind');
  document.querySelector('#marginPct').textContent=(marginPct>=0?'+':'')+marginPct.toFixed(2)+'%';
  document.querySelector('#marginNow').textContent=(margin>=0?'+':'-')+k(Math.abs(margin));
+ for(const id of ['marginShort','marginPct','marginNow']){const el=document.querySelector('#'+id);el.classList.toggle('green',margin>=0);el.classList.toggle('amber',margin<0);}
  document.querySelector('#progressPct').textContent=progress.toFixed(1)+'%';document.querySelector('#remaining').textContent='Faltam '+fmt(d.final_target-d.core_fire);document.querySelector('#progressBar').style.width=clamp(progress,0,100)+'%';
  const planRate=(d.projection&&Number.isFinite(d.projection.plan_rate_annual))?d.projection.plan_rate_annual:0.075;
  const bonusMonth=(d.scenario_lab&&d.scenario_lab.bonus_month)||3;
- const projected=estimateFireDate(d.core_fire,(d.contribution_plan&&d.contribution_plan.total_monthly)||4000,planRate,0,d.final_target,new Date(d.updated_at),bonusMonth);
+ const projected=estimateFireDate(growthCore(d),(d.contribution_plan&&d.contribution_plan.total_monthly)||4000,planRate,0,d.final_target-accessibleCash(d),new Date(d.updated_at),bonusMonth);
  const officialDate=parseEndMonth((d.projection&&d.projection.end_month)||'2029-12');
  const ahead=projected?monthDifference(projected.date,officialDate):null;
  document.querySelector('#projectedFireDate').textContent=projected?formatMonthYear(projected.date):'—';
@@ -33,7 +36,7 @@ fetch('data.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
  const monthlyContribution=(d.contribution_plan&&d.contribution_plan.total_monthly)||4000;
  const updatedDate=new Date(d.updated_at);
  const monthsRemaining=Math.max(0,(2029-updatedDate.getUTCFullYear())*12+(11-updatedDate.getUTCMonth()));
- const req=requiredAnnualReturn(d.core_fire,monthlyContribution,d.final_target,monthsRemaining);
+ const req=requiredAnnualReturn(growthCore(d),monthlyContribution,d.final_target-accessibleCash(d),monthsRemaining);
  document.querySelector('#requiredReturn').textContent=req===null?'—':(req*100).toFixed(1)+'% p.a.';
  document.querySelector('#requiredReturnDetail').textContent='Retorno anualizado necessário pelos próximos '+monthsRemaining+' meses, mantendo '+fmt(monthlyContribution)+'/mês em aportes.';
  const conservativeRate=(d.projection&&Number.isFinite(d.projection.conservative_rate_annual))?d.projection.conservative_rate_annual:0.04;
@@ -46,16 +49,17 @@ fetch('data.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
  document.querySelector('#bufferEuro').textContent=(margin>=0?'+':'-')+fmt(Math.abs(margin));
  document.querySelector('#bufferMonths').textContent=margin>=0?'Equivale a '+bufferMonths.toFixed(1)+' meses dos seus aportes planejados.':'Déficit equivalente a '+Math.abs(bufferMonths).toFixed(1)+' meses de aportes.';
 
- const es=d.etfs/d.core_fire*100,ps=d.pension/d.core_fire*100;
- document.querySelector('#etfs').textContent=fmt(d.etfs)+' ETFs';document.querySelector('#pension').textContent=fmt(d.pension)+' Pensões';
+ const cash=accessibleCash(d),es=d.etfs/d.core_fire*100,ps=d.pension/d.core_fire*100,cs=cash/d.core_fire*100;
+ document.querySelector('#etfs').textContent=fmt(d.etfs)+' Investimentos próprios';document.querySelector('#accessibleCash').textContent=fmt(cash)+' Capital acessível';document.querySelector('#cashShare').textContent=cs.toFixed(1)+'%';document.querySelector('#cashBar').style.width=cs+'%';document.querySelector('#pension').textContent=fmt(d.pension)+' Pensões';
  const cp=d.contribution_plan||{},pb=cp.pension_breakdown||{};
  document.querySelector('#contributionSummary').textContent='Aportes forward: '+fmt(cp.etfs_monthly||0)+'/m ETFs + '+fmt(cp.pension_monthly||0)+'/m pensões'+(pb.Rosely!=null&&pb.Victor!=null?' ('+fmt(pb.Rosely)+' Rosely + '+fmt(pb.Victor)+' Victor)':'')+' = '+fmt(cp.total_monthly||0)+'/m.';
  document.querySelector('#etfShare').textContent=es.toFixed(1)+'%';document.querySelector('#pensionShare').textContent=ps.toFixed(1)+'%';document.querySelector('#eBar').style.width=es+'%';document.querySelector('#pBar').style.width=ps+'%';
 
- const bm=d.etfs/d.barista.etf_target_2029*100;document.querySelector('#baristaCurrent').textContent=fmt(d.etfs);document.querySelector('#baristaTarget').textContent=fmt(d.barista.etf_target_2029);document.querySelector('#baristaBar').style.width=clamp(bm,0,100)+'%';document.querySelector('#baristaPct').textContent=bm.toFixed(1)+'% da meta de ETFs acessíveis';
+ const bm=(d.etfs+cash)/d.barista.etf_target_2029*100;document.querySelector('#baristaCurrent').textContent=fmt(d.etfs+cash);document.querySelector('#baristaTarget').textContent=fmt(d.barista.etf_target_2029);document.querySelector('#baristaBar').style.width=clamp(bm,0,100)+'%';document.querySelector('#baristaPct').textContent=bm.toFixed(1)+'% da meta de capital acessível';
 
  document.querySelector('#official').textContent=fmt(d.official_financial_assets);document.querySelector('#sync').textContent=d.sync_warnings.length?'Há avisos de sincronização no Finary.':'Sem sync warnings no último check.';
 
+ const adj=d.ownership_adjustment;document.querySelector('#ownershipNote').textContent=adj?('Ajuste de titularidade: '+fmt(adj.excluded_third_party_investments)+' excluídos. Histórico anterior a 26/12/2026 não foi recalculado; a mudança é metodológica, não perda de mercado. '+(adj.source||'')+' A titularidade agregada requer confirmação periódica.'):' ';
  renderMilestones(d);renderMonthly(d);
  const proj=buildProjection(d);drawProjection(d,proj);drawMargin(d.history);
  const conservativeEnd=proj[proj.length-1].conservative;
@@ -88,16 +92,16 @@ function accMonteCarlo(d,opts={}){
  const mean=Math.pow(1+annual,1/12)-1,monthlyVol=vol/Math.sqrt(12),rand=aMulberry32((cfg.seed||20261009)+Math.round(monthly)+Math.round(bonus)+Math.round(annual*10000)+Math.round(target/1000));
  const ends=[],hits=[];let successOfficial=0;
  for(let s=0;s<sims;s++){
-   let value=d.core_fire,hit=value>=target?0:null,endValue=officialMonths===0?value:null,y=start.getUTCFullYear(),m=start.getUTCMonth();
+   const cash=accessibleCash(d);let value=growthCore(d),hit=value+cash>=target?0:null,endValue=officialMonths===0?value+cash:null,y=start.getUTCFullYear(),m=start.getUTCMonth();
    for(let i=1;i<=maxMonths;i++){
      m++;if(m>11){m=0;y++}
      const ret=Math.max(-.95,mean+monthlyVol*aNormal(rand));
      value=value*(1+ret)+monthly;
      if((m+1)===bonusMonth)value+=bonus;
-     if(hit===null&&value>=target)hit=i;
-     if(i===officialMonths)endValue=value;
+     if(hit===null&&value+cash>=target)hit=i;
+     if(i===officialMonths)endValue=value+cash;
    }
-   if(endValue===null)endValue=value;
+   if(endValue===null)endValue=value+cash;
    ends.push(endValue);hits.push(hit===null?Infinity:hit);
    if(hit!==null&&hit<=officialMonths)successOfficial++;
  }
@@ -134,8 +138,8 @@ function renderScenarioMonteCarlo(d,monthly,bonus,rate,target){
 }
 function runFireSelfTests(d){
  let passed=0,total=4;
- try{const b=estimateFireDate(d.core_fire,d.contribution_plan.total_monthly,(d.projection&&d.projection.plan_rate_annual)||.075,0,d.final_target,new Date(d.updated_at),(d.scenario_lab&&d.scenario_lab.bonus_month)||3),x=estimateFireDate(d.core_fire,d.contribution_plan.total_monthly,(d.projection&&d.projection.plan_rate_annual)||.075,10000,d.final_target,new Date(d.updated_at),(d.scenario_lab&&d.scenario_lab.bonus_month)||3);if(b&&x&&x.months<=b.months)passed++}catch(e){}
- try{const end=parseEndMonth((d.projection&&d.projection.end_month)||'2029-12'),v1=valueAtEndMonth(d.core_fire,3000,.05,0,new Date(d.updated_at),end,3),v2=valueAtEndMonth(d.core_fire,4000,.05,0,new Date(d.updated_at),end,3);if(v2>v1)passed++}catch(e){}
+ try{const b=estimateFireDate(growthCore(d),d.contribution_plan.total_monthly,(d.projection&&d.projection.plan_rate_annual)||.075,0,d.final_target-accessibleCash(d),new Date(d.updated_at),(d.scenario_lab&&d.scenario_lab.bonus_month)||3),x=estimateFireDate(growthCore(d),d.contribution_plan.total_monthly,(d.projection&&d.projection.plan_rate_annual)||.075,10000,d.final_target-accessibleCash(d),new Date(d.updated_at),(d.scenario_lab&&d.scenario_lab.bonus_month)||3);if(b&&x&&x.months<=b.months)passed++}catch(e){}
+ try{const end=parseEndMonth((d.projection&&d.projection.end_month)||'2029-12'),v1=valueAtEndMonth(growthCore(d),3000,.05,0,new Date(d.updated_at),end,3),v2=valueAtEndMonth(growthCore(d),4000,.05,0,new Date(d.updated_at),end,3);if(v2>v1)passed++}catch(e){}
  try{const m=accMonteCarlo(d,{simulations:120});if(m.p10<=m.p50&&m.p50<=m.p90)passed++}catch(e){}
  try{if(parseEndMonth('2029-12').getUTCMonth()===11)passed++}catch(e){}
  return {passed,total};
@@ -169,8 +173,8 @@ function renderScenarioLab(d){
  const cfg=d.scenario_lab||{},start=new Date(d.updated_at),bonusMonth=cfg.bonus_month||3;
  const monthly=Math.max(0,Number(document.querySelector('#sMonthly').value)||0),bonus=Math.max(0,Number(document.querySelector('#sBonus').value)||0),rate=(Number(document.querySelector('#sReturn').value)||0)/100,target=Math.max(1,Number(document.querySelector('#sTarget').value)||d.final_target);
  const officialEnd=parseEndMonth((d.projection&&d.projection.end_month)||'2029-12'),baseMonthly=d.contribution_plan.total_monthly,baseRate=(d.projection&&d.projection.plan_rate_annual)||0.075;
- const baseline=estimateFireDate(d.core_fire,baseMonthly,baseRate,0,d.final_target,start,bonusMonth),scenario=estimateFireDate(d.core_fire,monthly,rate,bonus,target,start,bonusMonth);
- const endValue=valueAtEndMonth(d.core_fire,monthly,rate,bonus,start,officialEnd,bonusMonth),req=requiredAnnualReturnWithBonus(d.core_fire,monthly,bonus,target,start,officialEnd,bonusMonth),saved=(baseline&&scenario)?scenario.months-baseline.months:null;
+ const baseline=estimateFireDate(growthCore(d),baseMonthly,baseRate,0,d.final_target-accessibleCash(d),start,bonusMonth),scenario=estimateFireDate(growthCore(d),monthly,rate,bonus,target-accessibleCash(d),start,bonusMonth);
+ const endValue=valueAtEndMonth(growthCore(d),monthly,rate,bonus,start,officialEnd,bonusMonth)+accessibleCash(d),req=requiredAnnualReturnWithBonus(growthCore(d),monthly,bonus,target-accessibleCash(d),start,officialEnd,bonusMonth),saved=(baseline&&scenario)?scenario.months-baseline.months:null;
  document.querySelector('#sFireDate').textContent=scenario?formatMonthYear(scenario.date):'> '+formatMonthYear(new Date(Date.UTC(start.getUTCFullYear()+20,start.getUTCMonth(),1)));
  document.querySelector('#sFireDateCaption').textContent=scenario?'Meta atingida em '+scenario.months+' meses':'Meta não atingida no horizonte do simulador';
  document.querySelector('#sMonthsSaved').textContent=saved===null?'—':saved<0?Math.abs(saved)+' meses antes':saved>0?saved+' meses depois':'Sem mudança';
@@ -219,13 +223,13 @@ function buildProjection(d){
  const annual=(d.projection&&Number.isFinite(d.projection.conservative_rate_annual))?d.projection.conservative_rate_annual:0.04;
  const monthlyContribution=(d.projection&&Number.isFinite(d.projection.monthly_contribution))?d.projection.monthly_contribution:((d.contribution_plan&&d.contribution_plan.total_monthly)||4000);
  const mr=Math.pow(1+annual,1/12)-1;
- let val=d.core_fire,started=false;
+ const cash=accessibleCash(d);let val=growthCore(d),started=false;
  return plan.map(p=>{
    if(!started&&p.date>=startMonth)started=true;
    if(!started)return {...p,conservative:null};
-   if(p.date.getTime()===startMonth.getTime())return {...p,conservative:val};
+   if(p.date.getTime()===startMonth.getTime())return {...p,conservative:val+cash};
    val=val*(1+mr)+monthlyContribution;
-   return {...p,conservative:val};
+   return {...p,conservative:val+cash};
  });
 }
 function drawProjection(d,proj){
@@ -631,7 +635,7 @@ async function rRenderFullMcTable(d){
  return out;
 }
 function rRenderExecutiveSummary(d,fire,bridge,fullMc){
- const start=new Date(fire.updated_at),rate=(fire.projection&&fire.projection.plan_rate_annual)||.075,bonusMonth=(fire.scenario_lab&&fire.scenario_lab.bonus_month)||3,fireDate=estimateFireDate(fire.core_fire,fire.contribution_plan.total_monthly,rate,0,fire.final_target,start,bonusMonth);
+ const start=new Date(fire.updated_at),rate=(fire.projection&&fire.projection.plan_rate_annual)||.075,bonusMonth=(fire.scenario_lab&&fire.scenario_lab.bonus_month)||3,fireDate=estimateFireDate(growthCore(fire),fire.contribution_plan.total_monthly,rate,0,fire.final_target-accessibleCash(fire),start,bonusMonth);
  document.querySelector('#rExecFireDate').textContent=fireDate?formatMonthYear(fireDate.date):'—';
  document.querySelector('#rExecBridge').textContent=bridge.statusLabel.replace(/^[^ ]+ /,'');
  document.querySelector('#rExecBridge').style.color=bridge.status==='green'?'var(--green)':bridge.status==='amber'?'var(--amber)':'var(--red)';

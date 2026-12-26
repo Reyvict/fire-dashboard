@@ -62,10 +62,11 @@
     const officialPension=row&&Number.isFinite(row.pension)?row.pension:(fire.barista&&fire.barista.pension_target_2029)||p.projected_total_pensions_2030||0;
     const officialBasis=(taxCfg.proxy&&Number.isFinite(taxCfg.proxy.official_cost_basis_2030))?taxCfg.proxy.official_cost_basis_2030:(p.projected_etf_cost_basis_2030||0);
     const warnings=[];
-    let etf=officialEtf,pension=officialPension,basis=officialBasis,source='Official Dec-2029 accumulation path';
+    let etf=officialEtf,pension=officialPension,basis=officialBasis,accessibleCash=0,source='Official Dec-2029 accumulation path';
     if(mode==='live_forecast'){
       const months=monthsToEnd2029(fire.updated_at),rate=(fire.projection&&Number.isFinite(fire.projection.plan_rate_annual))?fire.projection.plan_rate_annual:(a.central_return_rate||.04),cp=fire.contribution_plan||{};
       etf=projectMonthly(fire.etfs||0,cp.etfs_monthly||0,rate,months);
+      accessibleCash=Math.max(0,Number(fire.accessible_cash)||0);
       pension=projectMonthly(fire.pension||0,cp.pension_monthly||0,rate,months);
       const ratio=officialEtf>0?clamp(officialBasis/officialEtf,0,1):.65;
       const currentBasis=(taxCfg.proxy&&Number.isFinite(taxCfg.proxy.current_cost_basis))?taxCfg.proxy.current_cost_basis:(fire.etfs||0)*ratio;
@@ -79,7 +80,7 @@
     if((taxCfg.mode||'proxy')!=='tax_lots')warnings.push('ETF realised-gain taxation is using the proportional cost-basis proxy until complete tax lots are loaded.');
     const eligibility=d.pension_eligibility||{};
     if(eligibility.status!=='verified')warnings.push('Pension legal-access rules remain unverified; access-age scenarios are planning assumptions.');
-    return {mode,source,houseCash:house,etf,etfCostBasis:Math.min(etf,basis),etfLots:(taxCfg.mode==='tax_lots'?(taxCfg.tax_lots||[]):[]),pensionVictor:v,pensionRosely:r,totalPension:pension,totalAssets:house+etf+pension,warnings,official:{etf:officialEtf,pension:officialPension,costBasis:officialBasis,total:house+officialEtf+officialPension},shares};
+    return {mode,source,houseCash:house,accessibleCash,etf,etfCostBasis:Math.min(etf,basis),etfLots:(taxCfg.mode==='tax_lots'?(taxCfg.tax_lots||[]):[]),pensionVictor:v,pensionRosely:r,totalPension:pension,totalAssets:house+accessibleCash+etf+pension,warnings,official:{etf:officialEtf,pension:officialPension,costBasis:officialBasis,total:house+officialEtf+officialPension},shares};
   }
 
   function statePensionGross(d,who,year,fraction,inflationOverride){const cfg=d.state_pension||{},person=d.people&&d.people[who];if(!person||!fraction)return 0;const by=yearOf(person.birth_date),bm=monthOf(person.birth_date),eligible=by+(cfg.pension_age||66);if(year<eligible)return 0;let yf=1;if(cfg.first_year_prorated&&year===eligible)yf=Math.max(0,Math.min(1,(13-bm)/12));const ref=cfg.rate_reference_year||2026,annual=cfg.max_annual_rate_2026||((cfg.max_weekly_rate_2026||0)*52);const idx=cfg.index_with_inflation?inflationFactor({...d.assumptions,retirement_start_year:ref},year,inflationOverride):1;return annual*idx*fraction*yf}
@@ -114,9 +115,9 @@
   function defaultAssets(d){const x=d.asset_class_assumptions||{};return {cash:{return:0,vol:0},short_bonds:{return:.03,vol:.04},growth_bonds:{return:.03,vol:.06},equity:{return:.05,vol:.15},pension:{return:.05,vol:.11},...x}}
   function bucketConfig(d){const w=d.withdrawal_policies&&d.withdrawal_policies.three_bucket||{};return {pot1:60000,pot2:60000,pot1_return:.025,growth_equity_weight:.6,equity_drawdown_threshold:.85,refill_target_years:2,...w}}
   function initialPolicyState(d,opening,policy){
-    if(policy!=='three_bucket')return {cash:opening.houseCash,shortBonds:0,growthBonds:0,growthEquity:0,shortBasis:0,growthBondBasis:0,growthEquityBasis:0};
+    if(policy!=='three_bucket')return {cash:opening.houseCash+(opening.accessibleCash||0),shortBonds:0,growthBonds:0,growthEquity:0,shortBasis:0,growthBondBasis:0,growthEquityBasis:0};
     const b=bucketConfig(d),pot1=Math.min(opening.houseCash,b.pot1),pot2=Math.min(Math.max(0,opening.houseCash-pot1),b.pot2),growth=Math.max(0,opening.houseCash-pot1-pot2),eq=growth*(b.growth_equity_weight??.6),gb=growth-eq;
-    return {cash:pot1,shortBonds:pot2,growthBonds:gb,growthEquity:eq,shortBasis:pot2,growthBondBasis:gb,growthEquityBasis:eq};
+    return {cash:pot1+(opening.accessibleCash||0),shortBonds:pot2,growthBonds:gb,growthEquity:eq,shortBasis:pot2,growthBondBasis:gb,growthEquityBasis:eq};
   }
   function returnSet(d,year,provider){const a=defaultAssets(d);if(typeof provider==='function'){const x=provider(year)||{};if(Number.isFinite(x))return {cash:a.cash.return,short_bonds:x,growth_bonds:x,equity:x,pension:x};return {cash:x.cash??a.cash.return,short_bonds:x.short_bonds??a.short_bonds.return,growth_bonds:x.growth_bonds??a.growth_bonds.return,equity:x.equity??a.equity.return,pension:x.pension??a.pension.return}}if(Number.isFinite(provider))return {cash:a.cash.return,short_bonds:provider,growth_bonds:provider,equity:provider,pension:provider};return {cash:a.cash.return,short_bonds:a.short_bonds.return,growth_bonds:a.growth_bonds.return,equity:a.equity.return,pension:a.pension.return}}
 
@@ -161,7 +162,7 @@
       rows.push({year,ageVictor:ageDuringYear(d.people.Victor.birth_date,year),ageRosely:ageDuringYear(d.people.Rosely.birth_date,year),returnRate:rr.equity,returns:rr,lifestyle,salaryGross:salary,statePensionGross:stateGross,workNet,cashUsed,shortBondSale:shortUsed,growthBondSale,growthEquitySale,etfSale,etfGain,pensionGross,victorWithdraw:vW,roselyWithdraw:rW,arfFloorGross:arfFloor,arfReinvestedNet:arfReinvest,salaryTax:salaryOnly.tax,statePensionTax:stateTaxYear,pensionTax:pensionTaxYear,etfTax:savingsTaxYear,tax:totalTaxYear,ss:baseR.ss,startCash:start.cash,startEtf:start.etf,startPension:start.vP+start.rP,cash,shortBonds,growthBonds,growthEquity,etf,costBasis:etfBasis,victorP:vP,roselyP:rP,pension:pensionEnd,netWorth,shortfall:need,reconciliationError,assetError,protectedAssets:cash+shortBonds+growthBonds});
       if(need>1){firstShortfallYear=year;break}
     }
-    const accessibleStart=opening.houseCash+opening.etf,initialWorkGap=Math.max(1,(a.lifestyle_annual_2030-(a.barista_income_gross_2030-generalTax(a.barista_income_gross_2030,0,a.retirement_start_year,a,t).tax-generalTax(a.barista_income_gross_2030,0,a.retirement_start_year,a,t).ss))),protectedStart=policy==='three_bucket'?(ps.cash+ps.shortBonds+ps.growthBonds):ps.cash;
+    const accessibleStart=opening.houseCash+(opening.accessibleCash||0)+opening.etf,initialWorkGap=Math.max(1,(a.lifestyle_annual_2030-(a.barista_income_gross_2030-generalTax(a.barista_income_gross_2030,0,a.retirement_start_year,a,t).tax-generalTax(a.barista_income_gross_2030,0,a.retirement_start_year,a,t).ss))),protectedStart=policy==='three_bucket'?(ps.cash+ps.shortBonds+ps.growthBonds):ps.cash;
     return {policy,accessAge,opening,rows,firstShortfallYear,cashEndYear,etfStartYear,equityStartYear,pensionStartYear,firstProtectedDepletionYear,salaryTax,statePensionTax,pensionTax,etfTax:savingsTaxTotal,totalTax:salaryTax+statePensionTax+pensionTax+savingsTaxTotal,totalSS,totalArfGross,totalArfReinvested,totalStatePensionGross,accessibleStart,protectedYears:protectedStart/initialWorkGap,lowestPortfolioValue:Number.isFinite(lowest)?lowest:opening.totalAssets,statePensionFraction:stateFrac};
   }
 

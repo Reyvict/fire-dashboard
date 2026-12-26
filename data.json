@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-25T17:14:44+00:00",
+  "updated_at": "2026-12-26T12:27:57+00:00",
   "currency": "EUR",
   "status": "on_track",
-  "official_financial_assets": 692240.98915943,
-  "core_fire": 686982.98915943,
-  "etfs": 240482.98915943,
+  "official_financial_assets": 692391.03548104,
+  "core_fire": 672664.46,
+  "etfs": 220906.46,
   "pension": 446500,
-  "target_today": 677451.6129032258,
+  "target_today": 677793.55,
   "final_target": 1004000,
   "contribution_plan": {
     "etfs_monthly": 2000,
@@ -265,6 +265,16 @@
       "target": 677451.6129032258,
       "etfs": 240482.98915943,
       "pension": 446500
+    },
+    {
+      "date": "2026-12-26T12:27:57+00:00",
+      "label": "26 Dec (correction)",
+      "actual": 672664.46,
+      "target": 677793.55,
+      "etfs": 220906.46,
+      "pension": 446500,
+      "accessible_cash": 5258,
+      "methodology": "ownership_adjusted"
     }
   ],
   "milestones": [
@@ -567,5 +577,15 @@
       0.9
     ],
     "note": "Monthly sequence-of-returns stress test. Contributions are deterministic; annual bonus comes from Scenario Lab. This is a planning model, not a forecast."
+  },
+  "accessible_cash": 5258,
+  "ownership_adjustment": {
+    "methodology_version": "2026-12-26",
+    "excluded_third_party_investments": 19541.79,
+    "source_date": "2026-12-26",
+    "source": "Broker breakdown and Finary balances; snapshot times differ slightly.",
+    "method": "Ownership-adjusted personal investments; aggregated broker positions need periodic confirmation. Future prices and quantities update the exclusion.",
+    "history_note": "Snapshots before 26 Dec 2026 use the former gross brokerage methodology; changes across this date are not investment returns.",
+    "contribution_note": "Existing personal contribution plan retained pending confirmation that separate third-party AutoInvest contributions are outside it."
   }
 }

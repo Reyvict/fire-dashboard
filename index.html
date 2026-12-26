@@ -18,7 +18,7 @@
 <div id="firePanel" class="tab-panel active">
 
 <div class="grid">
-<div class="card"><div class="label">Core FIRE atual</div><div class="value" id="core"></div><div class="small">ETFs + pensões</div></div>
+<div class="card"><div class="label">Core FIRE atual</div><div class="value" id="core"></div><div class="small">Investimentos próprios + caixa + pensões</div></div>
 <div class="card"><div class="label">Onde deveria estar</div><div class="value" id="todayTarget"></div><div class="small green" id="marginShort"></div></div>
 <div class="card"><div class="label">Meta final</div><div class="value" id="finalTarget"></div><div class="small" id="finalTargetDateLabel"></div></div>
 <div class="card"><div class="label">FIRE margin</div><div class="value green" id="marginPct"></div><div class="small">Actual vs plan</div></div>
@@ -87,14 +87,14 @@
 </section>
 
 <div class="two">
-<section class="card"><h2>Composição</h2><div class="row"><b id="etfs"></b><span class="muted" id="etfShare"></span></div><div class="row" style="margin-top:8px"><b id="pension"></b><span class="muted" id="pensionShare"></span></div><div class="comp" style="margin:15px 0 9px"><div class="e" id="eBar"></div><div class="p" id="pBar"></div></div><div class="small">Azul = ETFs acessíveis • Verde = pensões</div><div class="small" id="contributionSummary" style="margin-top:8px"></div></section>
-<section class="card"><h2>🏖️ Barista FIRE readiness</h2><div class="row"><span>ETFs atuais</span><b id="baristaCurrent"></b></div><div class="row" style="margin-top:8px"><span>Meta ETFs 2029</span><b id="baristaTarget"></b></div><div class="bar" style="margin:12px 0 7px"><i id="baristaBar"></i></div><div class="small" id="baristaPct"></div><div class="small" style="margin-top:10px">Premissa futura: ~€250k líquidos da venda da casa, levando o capital acessível planejado para ~€622k em 2030. Não incluído no patrimônio atual.</div></section>
+<section class="card"><h2>Composição</h2><div class="row"><b id="etfs"></b><span class="muted" id="etfShare"></span></div><div class="row" style="margin-top:8px"><b id="accessibleCash"></b><span class="muted" id="cashShare"></span></div><div class="row" style="margin-top:8px"><b id="pension"></b><span class="muted" id="pensionShare"></span></div><div class="comp" style="margin:15px 0 9px"><div class="e" id="eBar"></div><div class="c" id="cashBar"></div><div class="p" id="pBar"></div></div><div class="small">Azul = investimentos próprios • Âmbar = capital acessível • Verde = pensões</div><div class="small" id="contributionSummary" style="margin-top:8px"></div></section>
+<section class="card"><h2>🏖️ Barista FIRE readiness</h2><div class="row"><span>Capital acessível atual (investimentos + caixa)</span><b id="baristaCurrent"></b></div><div class="row" style="margin-top:8px"><span>Meta ETFs 2029</span><b id="baristaTarget"></b></div><div class="bar" style="margin:12px 0 7px"><i id="baristaBar"></i></div><div class="small" id="baristaPct"></div><div class="small" style="margin-top:10px">Premissa futura: ~€250k líquidos da venda da casa, levando o capital acessível planejado para ~€622k em 2030. Não incluído no patrimônio atual.</div></section>
 </div>
 
 <section class="card"><h2>🎯 Milestones</h2><table><thead><tr><th>Marco</th><th>Meta</th><th>Status</th></tr></thead><tbody id="milestones"></tbody></table><div class="small" style="margin-top:10px" id="nextMilestone"></div></section>
 <section class="card"><h2>📅 Próximos meses</h2><table><thead><tr><th>Mês</th><th>ETFs</th><th>Pensão</th><th>Core</th><th>Actual</th></tr></thead><tbody id="monthly"></tbody></table></section>
 
-<section class="card"><h2>Qualidade dos dados</h2><div class="row"><span>Financial Assets Finary</span><b id="official"></b></div><div class="row" style="margin-top:8px"><span>Core FIRE</span><b id="core2"></b></div><div class="row" style="margin-top:8px"><span>Model self-checks</span><b id="modelTests">Running…</b></div><div class="small" style="margin-top:12px" id="sync"></div></section>
+<section class="card"><h2>Qualidade dos dados</h2><div class="row"><span>Financial Assets Finary</span><b id="official"></b></div><div class="row" style="margin-top:8px"><span>Core FIRE</span><b id="core2"></b></div><div class="row" style="margin-top:8px"><span>Model self-checks</span><b id="modelTests">Running…</b></div><div class="small" style="margin-top:12px" id="sync"></div><div class="small" style="margin-top:8px" id="ownershipNote"></div></section>
 
 
 </div>

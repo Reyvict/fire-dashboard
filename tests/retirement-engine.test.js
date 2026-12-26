@@ -8,6 +8,20 @@ const dec29=fire.monthly.find(x=>x.month==='Dec/29');
 assert(dec29,'Dec/29 official accumulation row must exist');
 assert(Math.abs(opening.etf-dec29.etfs)<0.01,'Official ETF opening must reconcile');
 assert(Math.abs(opening.totalPension-dec29.pension)<0.01,'Official pension opening must reconcile');
+assert.strictEqual(opening.accessibleCash,0,'Official baseline must preserve its original planned opening');
+assert(Math.abs(fire.etfs+fire.pension+(fire.accessible_cash||0)-fire.core_fire)<.01,'Adjusted CORE must reconcile');
+const live=Engine.buildOpeningState(retirement,fire,'live_forecast');
+const withoutCash=Engine.buildOpeningState(retirement,{...fire,accessible_cash:0},'live_forecast');
+assert.strictEqual(live.accessibleCash,fire.accessible_cash||0,'Live forecast must preserve accessible cash without equity growth');
+assert.strictEqual(live.etf,withoutCash.etf,'Cash must not be added to ETF holdings');
+assert.strictEqual(live.etfCostBasis,withoutCash.etfCostBasis,'Cash must not alter ETF tax basis');
+assert(Math.abs(live.totalAssets-withoutCash.totalAssets-live.accessibleCash)<.01,'Live opening includes cash exactly once');
+for(const policy of ['current_waterfall','three_bucket']){
+  const sim=Engine.simulate(retirement,{opening:live,policy,endYear:2030});
+  assert(Math.abs(sim.accessibleStart-live.houseCash-live.etf-live.accessibleCash)<.01,'Accessible cash reconciles under '+policy);
+  assert(sim.rows.every(r=>Math.abs(r.assetError)<.01),'Cash must reconcile under '+policy);
+}
+
 assert(Math.abs(opening.pensionVictor+opening.pensionRosely-opening.totalPension)<0.01,'Pension ownership must reconcile');
 const baseline=Engine.simulate(retirement,{opening,endYear:2060});
 assert(baseline.rows.length>0,'Baseline simulation must produce rows');
