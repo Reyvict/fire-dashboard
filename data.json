@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-26T12:27:57+00:00",
+  "updated_at": "2026-12-27T12:51:50.063Z",
   "currency": "EUR",
   "status": "on_track",
-  "official_financial_assets": 692391.03548104,
-  "core_fire": 672664.46,
-  "etfs": 220906.46,
+  "official_financial_assets": 692268.57935779,
+  "core_fire": 672658.87,
+  "etfs": 220900.87,
   "pension": 446500,
-  "target_today": 677793.55,
+  "target_today": 678054.84,
   "final_target": 1004000,
   "contribution_plan": {
     "etfs_monthly": 2000,
@@ -272,6 +272,16 @@
       "actual": 672664.46,
       "target": 677793.55,
       "etfs": 220906.46,
+      "pension": 446500,
+      "accessible_cash": 5258,
+      "methodology": "ownership_adjusted"
+    },
+    {
+      "date": "2026-12-27T12:51:50.063Z",
+      "label": "27 Dec",
+      "actual": 672658.87,
+      "target": 678054.84,
+      "etfs": 220900.87,
       "pension": 446500,
       "accessible_cash": 5258,
       "methodology": "ownership_adjusted"
@@ -581,11 +591,11 @@
   "accessible_cash": 5258,
   "ownership_adjustment": {
     "methodology_version": "2026-12-26",
-    "excluded_third_party_investments": 19541.79,
-    "source_date": "2026-12-26",
-    "source": "Broker breakdown and Finary balances; snapshot times differ slightly.",
-    "method": "Ownership-adjusted personal investments; aggregated broker positions need periodic confirmation. Future prices and quantities update the exclusion.",
+    "excluded_third_party_investments": 19609.71,
+    "source_date": "2026-12-27",
+    "source": "Finary brokerage balances and consolidated positions; same-ISIN EUR quote, Euronext Paris, 24 Dec 2026, EUR 165.92. Broker sync dated 25 Dec.",
+    "method": "Estimated ownership correction: 30% of full Amundi holding at current verified EUR quote; aggregate S&P 500 holding above last confirmed personal units excluded at Finary EUR price. Personal baseline confirmed 26 Dec 2026; no quantity change. No double deduction.",
     "history_note": "Snapshots before 26 Dec 2026 use the former gross brokerage methodology; changes across this date are not investment returns.",
-    "contribution_note": "Existing personal contribution plan retained pending confirmation that separate third-party AutoInvest contributions are outside it."
+    "contribution_note": "Confirmed: EUR 2,000 monthly personal investments; separate third-party AutoInvest contributions are outside FIRE. Total FIRE monthly contributions EUR 4,300."
   }
 }
