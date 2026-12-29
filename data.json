@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-27T12:51:50.063Z",
+  "updated_at": "2026-12-29T15:02:36.739Z",
   "currency": "EUR",
   "status": "on_track",
-  "official_financial_assets": 692268.57935779,
-  "core_fire": 672658.87,
-  "etfs": 220900.87,
-  "pension": 446500,
-  "target_today": 678054.84,
+  "official_financial_assets": 693719.52300402,
+  "core_fire": 673991.09,
+  "etfs": 221777.09,
+  "pension": 446956,
+  "target_today": 678577.42,
   "final_target": 1004000,
   "contribution_plan": {
     "etfs_monthly": 2000,
@@ -285,6 +285,16 @@
       "pension": 446500,
       "accessible_cash": 5258,
       "methodology": "ownership_adjusted"
+    },
+    {
+      "date": "2026-12-29T15:02:36.739Z",
+      "label": "29 Dec",
+      "actual": 673991.09,
+      "target": 678577.42,
+      "etfs": 221777.09,
+      "pension": 446956,
+      "accessible_cash": 5258,
+      "methodology": "ownership_adjusted"
     }
   ],
   "milestones": [
@@ -551,7 +561,10 @@
       "core": 1004000
     }
   ],
-  "sync_warnings": [],
+  "sync_warnings": [
+    "DEGIRO and Trading 212 last successful broker synchronisation: 25 Dec 2026; prices may update independently of positions. Check brokerage accounts for recent trades.",
+    "Trading 212 ownership correction estimated: same-ISIN EUR quote (MWRE Tradegate, 29 Dec 2026, EUR 167.00); third-party S&P 500 units inferred from the last confirmed personal baseline (26 Dec 2026)."
+  ],
   "projection": {
     "conservative_rate_annual": 0.04,
     "label": "Conservative 4%",
@@ -591,9 +604,9 @@
   "accessible_cash": 5258,
   "ownership_adjustment": {
     "methodology_version": "2026-12-26",
-    "excluded_third_party_investments": 19609.71,
-    "source_date": "2026-12-27",
-    "source": "Finary brokerage balances and consolidated positions; same-ISIN EUR quote, Euronext Paris, 24 Dec 2026, EUR 165.92. Broker sync dated 25 Dec.",
+    "excluded_third_party_investments": 19728.43,
+    "source_date": "2026-12-29",
+    "source": "Finary brokerage balances and consolidated positions; same-ISIN EUR quote, MWRE Tradegate, 29 Dec 2026, EUR 167.00. Broker sync dated 25 Dec.",
     "method": "Estimated ownership correction: 30% of full Amundi holding at current verified EUR quote; aggregate S&P 500 holding above last confirmed personal units excluded at Finary EUR price. Personal baseline confirmed 26 Dec 2026; no quantity change. No double deduction.",
     "history_note": "Snapshots before 26 Dec 2026 use the former gross brokerage methodology; changes across this date are not investment returns.",
     "contribution_note": "Confirmed: EUR 2,000 monthly personal investments; separate third-party AutoInvest contributions are outside FIRE. Total FIRE monthly contributions EUR 4,300."
