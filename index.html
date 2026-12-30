@@ -19,7 +19,7 @@
 <div id="firePanel" class="tab-panel active">
 
 <div class="grid">
-<div class="card"><div class="label">Core FIRE atual</div><div class="value" id="core"></div><div class="small">Investimentos próprios + caixa + pensões</div></div>
+<div class="card"><div class="label">Core FIRE atual</div><div class="value" id="core"></div><div class="small">Investimentos próprios + pensões</div></div>
 <div class="card"><div class="label">Onde deveria estar</div><div class="value" id="todayTarget"></div><div class="small green" id="marginShort"></div></div>
 <div class="card"><div class="label">Meta final</div><div class="value" id="finalTarget"></div><div class="small" id="finalTargetDateLabel"></div></div>
 <div class="card"><div class="label">FIRE margin</div><div class="value green" id="marginPct"></div><div class="small">Actual vs plan</div></div>
@@ -88,8 +88,8 @@
 </section>
 
 <div class="two">
-<section class="card"><h2>Composição</h2><div class="row"><b id="etfs"></b><span class="muted" id="etfShare"></span></div><div class="row" style="margin-top:8px"><b id="accessibleCash"></b><span class="muted" id="cashShare"></span></div><div class="row" style="margin-top:8px"><b id="pension"></b><span class="muted" id="pensionShare"></span></div><div class="comp" style="margin:15px 0 9px"><div class="e" id="eBar"></div><div class="c" id="cashBar"></div><div class="p" id="pBar"></div></div><div class="small">Azul = investimentos próprios • Âmbar = capital acessível • Verde = pensões</div><div class="small" id="contributionSummary" style="margin-top:8px"></div></section>
-<section class="card"><h2>🏖️ Barista FIRE readiness</h2><div class="row"><span>Capital acessível atual (investimentos + caixa)</span><b id="baristaCurrent"></b></div><div class="row" style="margin-top:8px"><span>Meta ETFs 2029</span><b id="baristaTarget"></b></div><div class="bar" style="margin:12px 0 7px"><i id="baristaBar"></i></div><div class="small" id="baristaPct"></div><div class="small" style="margin-top:10px">Premissa futura: ~€250k líquidos da venda da casa, levando o capital acessível planejado para ~€622k em 2030. Não incluído no patrimônio atual.</div></section>
+<section class="card"><h2>Composição</h2><div class="row"><b id="etfs"></b><span class="muted" id="etfShare"></span></div><div class="row" style="margin-top:8px"><b id="accessibleCash"></b><span class="muted" id="cashShare"></span></div><div class="row" style="margin-top:8px"><b id="pension"></b><span class="muted" id="pensionShare"></span></div><div class="comp" style="margin:15px 0 9px"><div class="e" id="eBar"></div><div class="c" id="cashBar"></div><div class="p" id="pBar"></div></div><div class="small">Azul = DEGIRO e Trading 212 • Âmbar = ações Revolut • Verde = pensões</div><div class="small" id="contributionSummary" style="margin-top:8px"></div></section>
+<section class="card"><h2>🏖️ Barista FIRE readiness</h2><div class="row"><span>Capital acessível atual (corretoras + Revolut)</span><b id="baristaCurrent"></b></div><div class="row" style="margin-top:8px"><span>Meta ETFs 2029</span><b id="baristaTarget"></b></div><div class="bar" style="margin:12px 0 7px"><i id="baristaBar"></i></div><div class="small" id="baristaPct"></div><div class="small" style="margin-top:10px">Premissa futura: ~€250k líquidos da venda da casa, levando o capital acessível planejado para ~€622k em 2030. Não incluído no patrimônio atual.</div></section>
 </div>
 
 <section class="card"><h2>🎯 Milestones</h2><table><thead><tr><th>Marco</th><th>Meta</th><th>Status</th></tr></thead><tbody id="milestones"></tbody></table><div class="small" style="margin-top:10px" id="nextMilestone"></div></section>
@@ -468,6 +468,6 @@
 <script src="retirement-engine.js"></script>
 <script src="retirement-client.js"></script>
 <link rel="stylesheet" href="performance.css?v=1">
-<script src="performance.js?v=2"></script>
-<script src="app.js?v=perf1"></script>
+<script src="performance.js?v=3"></script>
+<script src="app.js?v=perf3"></script>
 </body></html>

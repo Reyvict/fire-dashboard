@@ -4,7 +4,7 @@ const day=s=>Date.parse(s+'T00:00:00Z')/86400000;
 const euro=v=>v==null?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'EUR'});
 const pct=v=>v==null?'—':v.toLocaleString('pt-BR',{style:'percent',maximumFractionDigits:2,minimumFractionDigits:2});
 const br=s=>s.split('-').reverse().join('/');
-const scopes={all:'Core FIRE',etfs:'ETFs',pension:'Pensões',cash:'Caixa'};
+const scopes={all:'Core FIRE',etfs:'ETFs',pension:'Pensões',cash:'Ações Revolut'};
 const keys=['etfs','pension','cash'];
 const cents=x=>Math.round(x*100)/100;
 const total=(row,k)=>k==='all'?cents(row.cash+row.pension+row.etfs):row[k];
@@ -55,7 +55,7 @@ window.launchPerformance=d=>{
  const storage='fire.performance.v1';
  let l={version:1,flows:[],balances:[],checks:[]},warning='';
  try{const saved=localStorage.getItem(storage);if(saved)l=validate(JSON.parse(saved))}catch{warning='Não foi possível ler os dados locais. Verifique o backup antes de editar.'}
- const history=d.history.filter(r=>r.date.slice(0,10)>='2026-12-26'&&Number.isFinite(r.accessible_cash)&&Number.isFinite(r.etfs)&&Number.isFinite(r.pension)).map(r=>({date:r.date.slice(0,10),etfs:r.etfs,pension:r.pension,cash:r.accessible_cash}));
+ const history=d.history.filter(r=>r.date.slice(0,10)>='2026-12-26'&&Number.isFinite(r.revolut_stocks??r.accessible_cash)&&Number.isFinite(r.etfs)&&Number.isFinite(r.pension)).map(r=>({date:r.date.slice(0,10),etfs:r.etfs,pension:r.pension,cash:r.revolut_stocks??r.accessible_cash}));
  let scope='all',mode='month',from='',to='',rows=[];
  const options=arr=>arr.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
  const tile=(name,value,cls='')=>'<div><small>'+name+'</small><strong class="'+cls+'">'+value+'</strong></div>';
@@ -82,19 +82,19 @@ window.launchPerformance=d=>{
  <section class="card"><div class="pfline"><h2 style="flex:1">Aportes e rendimentos</h2><select id="group" aria-label="Agrupamento"><option value="month">Mensal</option><option value="year">Anual</option></select></div>
  <div id="periods"></div></section>
  <section class="card"><h2>Capital e resultado estimado</h2>
- <small>29–30/12/2026 · Retrato histórico independente dos filtros · Sem Revolut</small>
- <div class="pfgrid">${tile('Capital-base',euro(446165.61),'flow')}${tile('Diferença estimada',sign(221831.61),'gain')}${tile('Saldo analisado',euro(667997.22))}${tile('Parcela acima da base',pct(221831.61/667997.22))}</div>
- <div class="pfbar"><i style="width:66.79%"></i><b style="flex:1"></b></div>
+ <small>29–30/12/2026 · Retrato histórico independente dos filtros · Inclui ações Revolut</small>
+ <div class="pfgrid">${tile('Capital-base',euro(449841.00),'flow')}${tile('Diferença estimada',sign(223414.22),'gain')}${tile('Saldo analisado',euro(673255.22))}${tile('Parcela acima da base',pct(223414.22/673255.22))}</div>
+ <div class="pfbar"><i style="width:66.82%"></i><b style="flex:1"></b></div>
  <div class="scroll"><table><thead><tr><th>Grupo</th><th>Capital-base</th><th>Diferença</th><th>Saldo</th></tr></thead><tbody>
- ${[['DEGIRO',136821.68,178906.98],['Trading 212 pessoal',25600.80,43298.24],['Pensões (3 planos)',283743.13,445792]].map(([label,base,value])=>'<tr><td>'+label+'</td><td>'+euro(base)+'</td><td class="gain">'+sign(cents(value-base))+'</td><td>'+euro(value)+'</td></tr>').join('')}
+ ${[['DEGIRO',136821.68,178906.98],['Trading 212 pessoal',25600.80,43298.24],['Revolut · ações',3675.39,5258],['Pensões (3 planos)',283743.13,445792]].map(([label,base,value])=>'<tr><td>'+label+'</td><td>'+euro(base)+'</td><td class="gain">'+sign(cents(value-base))+'</td><td>'+euro(value)+'</td></tr>').join('')}
  </tbody></table></div>
- <p>A base reúne custos das posições abertas, contribuições e transferências para os planos. As transferências podem incluir ganhos anteriores. A diferença inclui outros ajustes dos planos e não equivale à rentabilidade histórica anualizada.</p>
- <details><summary>Critérios da reconstrução</summary><p>Trading 212 em 29/12, sem as carteiras de terceiros. O custo do fundo anterior foi mantido na substituição registrada a preço zero, com divisão proporcional da posição. DEGIRO e pensões consultadas em 30/12. Os saldos dos planos substituem a referência anterior apenas nesta análise. O extrato de movimentações em dólares não comprova o saldo da Revolut.</p></details></section>
+ <p>A base reúne aportes líquidos da Revolut, custos das posições abertas, contribuições e transferências para os planos. As transferências podem incluir ganhos anteriores. A diferença inclui outros ajustes dos planos e não equivale à rentabilidade histórica anualizada.</p>
+ <details><summary>Critérios da reconstrução</summary><p>Trading 212 em 29/12, sem as carteiras de terceiros. O custo do fundo anterior foi mantido na substituição registrada a preço zero, com divisão proporcional da posição. DEGIRO e pensões consultadas em 30/12. Os saldos dos planos substituem a referência anterior apenas nesta análise. Revolut: saldo informado em euros menos depósitos líquidos de retiradas, convertidos pelo câmbio de cada operação até 29/12. A diferença inclui efeito cambial e pode excluir dinheiro residual da corretora. Não é o custo fiscal das ações.</p></details></section>
  <section class="card"><h2>Posições abertas · DEGIRO</h2><small>Finary · ${br(cost.date)} · ${cost.count} posições em euros, sem caixa</small>
  <div class="pfgrid">${tile('Custo de aquisição',euro(cost.cost),'flow')}${tile('Ganho em aberto',sign(profit),color(profit))}${tile('Valor das posições',euro(cost.value))}${tile('Sobre o custo',pct(profit/cost.cost))}</div>
  <div class="pfbar"><i style="width:${100*Math.min(cost.cost,cost.value)/Math.max(cost.cost,cost.value)}%"></i><b style="flex:1;background:var(--${profit<0?'red':'up'})"></b></div>
  <p>Retrato histórico independente dos filtros. O custo das posições atuais pode incluir reinvestimentos e não mede os aportes desde o início. A reconstrução acima usa os extratos das demais contas separadamente.</p></section>
- <details class="card"><summary>Como os cálculos funcionam</summary><p>O histórico comparável começa em 26/12/2026, quando a carteira passou a excluir os investimentos das crianças e incluir o caixa. A parcela pessoal da Trading 212 é estimada. Saldos anteriores exigem extratos corrigidos.</p>
+ <details class="card"><summary>Como os cálculos funcionam</summary><p>O histórico comparável começa em 26/12/2026, quando a carteira passou a excluir os investimentos das crianças e incluir as ações da Revolut. A parcela pessoal da Trading 212 é estimada. Saldos anteriores exigem extratos corrigidos.</p>
  <p>Rendimento = saldo final − saldo inicial − aportes líquidos. O saldo inicial já inclui ganhos passados. Os fluxos são contabilizados após a data inicial até a data final, inclusive. Use saldos após as movimentações do dia. O plano de €4.300/mês é apenas uma projeção.</p>
  <p>A rentabilidade do período usa Dietz modificado, ponderando os fluxos pelos dias restantes. A XIRR anualizada usa as datas efetivas e só aparece com pelo menos 365 dias de capital investido e uma solução inequívoca. Traços indicam dados insuficientes ou cálculo indefinido.</p></details>`;
  function render(){

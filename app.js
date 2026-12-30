@@ -50,8 +50,8 @@ fetch('data.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
  document.querySelector('#bufferEuro').textContent=(margin>=0?'+':'-')+fmt(Math.abs(margin));
  document.querySelector('#bufferMonths').textContent=margin>=0?'Equivale a '+bufferMonths.toFixed(1)+' meses dos seus aportes planejados.':'Déficit equivalente a '+Math.abs(bufferMonths).toFixed(1)+' meses de aportes.';
 
- const cash=accessibleCash(d),es=d.etfs/d.core_fire*100,ps=d.pension/d.core_fire*100,cs=cash/d.core_fire*100;
- document.querySelector('#etfs').textContent=fmt(d.etfs)+' Investimentos próprios';document.querySelector('#accessibleCash').textContent=fmt(cash)+' Capital acessível';document.querySelector('#cashShare').textContent=cs.toFixed(1)+'%';document.querySelector('#cashBar').style.width=cs+'%';document.querySelector('#pension').textContent=fmt(d.pension)+' Pensões';
+ const cash=Number(d.revolut_stocks??d.accessible_cash)||0,es=d.etfs/d.core_fire*100,ps=d.pension/d.core_fire*100,cs=cash/d.core_fire*100;
+ document.querySelector('#etfs').textContent=fmt(d.etfs)+' DEGIRO + Trading 212';document.querySelector('#accessibleCash').textContent=cash.toLocaleString('pt-BR',{style:'currency',currency:'EUR'})+' Ações Revolut';document.querySelector('#cashShare').textContent=cs.toFixed(1)+'%';document.querySelector('#cashBar').style.width=cs+'%';document.querySelector('#pension').textContent=fmt(d.pension)+' Pensões';
  const cp=d.contribution_plan||{},pb=cp.pension_breakdown||{};
  document.querySelector('#contributionSummary').textContent='Aportes forward: '+fmt(cp.etfs_monthly||0)+'/m ETFs + '+fmt(cp.pension_monthly||0)+'/m pensões'+(pb.Rosely!=null&&pb.Victor!=null?' ('+fmt(pb.Rosely)+' Rosely + '+fmt(pb.Victor)+' Victor)':'')+' = '+fmt(cp.total_monthly||0)+'/m.';
  document.querySelector('#etfShare').textContent=es.toFixed(1)+'%';document.querySelector('#pensionShare').textContent=ps.toFixed(1)+'%';document.querySelector('#eBar').style.width=es+'%';document.querySelector('#pBar').style.width=ps+'%';
