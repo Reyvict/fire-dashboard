@@ -65,12 +65,14 @@
     let etf=officialEtf,pension=officialPension,basis=officialBasis,accessibleCash=0,source='Official Dec-2029 accumulation path';
     if(mode==='live_forecast'){
       const months=monthsToEnd2029(fire.updated_at),rate=(fire.projection&&Number.isFinite(fire.projection.plan_rate_annual))?fire.projection.plan_rate_annual:(a.central_return_rate||.04),cp=fire.contribution_plan||{};
-      etf=projectMonthly(fire.etfs||0,cp.etfs_monthly||0,rate,months);
+      const stocks=Math.max(0,Number(fire.revolut_stocks)||0);
+      etf=projectMonthly((fire.etfs||0)+stocks,cp.etfs_monthly||0,rate,months);
       accessibleCash=Math.max(0,Number(fire.accessible_cash)||0);
       pension=projectMonthly(fire.pension||0,cp.pension_monthly||0,rate,months);
       const ratio=officialEtf>0?clamp(officialBasis/officialEtf,0,1):.65;
       const currentBasis=(taxCfg.proxy&&Number.isFinite(taxCfg.proxy.current_cost_basis))?taxCfg.proxy.current_cost_basis:(fire.etfs||0)*ratio;
-      basis=Math.min(etf,currentBasis+(cp.etfs_monthly||0)*months);
+      if(stocks)warnings.push("Revolut shares are projected with the equity portfolio. Their basis uses the plan proxy ratio, not verified tax lots.");
+      basis=Math.min(etf,currentBasis+stocks*ratio+(cp.etfs_monthly||0)*months);
       source='Live forecast from current FIRE balances';
       if(!(taxCfg.proxy&&Number.isFinite(taxCfg.proxy.current_cost_basis)))warnings.push('Live ETF basis uses an estimated current basis ratio; future contributions are added at 100% basis.');
     }
