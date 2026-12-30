@@ -7,10 +7,11 @@ const parseMonth=s=>{const [mon,yy]=s.split('/');const map={Jan:0,Feb:1,Mar:2,Ap
 
 fetch('data.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
  window.__fireData=d;
+ queueMicrotask(()=>window.launchPerformance(d));
  const margin=d.core_fire-d.target_today, marginPct=margin/d.target_today*100, progress=d.core_fire/d.final_target*100;
  const fireStatus=d.status==='on_track'?'🟢 ON TRACK':(margin>=0?'🟢 ON TRACK':'🔴 BEHIND');
  window.__fireStatusText=fireStatus;
- if(document.querySelector('#firePanel').classList.contains('active')) document.querySelector('#status').textContent=fireStatus;
+ if(document.querySelector('#firePanel.active,#performancePanel.active')) document.querySelector('#status').textContent=fireStatus;
  document.querySelector('#updated').textContent='Atualizado em '+new Date(d.updated_at).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'});
  document.querySelector('#core').textContent=fmt(d.core_fire);document.querySelector('#core2').textContent=fmt(d.core_fire);
  document.querySelector('#todayTarget').textContent=fmt(d.target_today);document.querySelector('#finalTarget').textContent=fmt(d.final_target);
@@ -268,10 +269,10 @@ function setupTabs(){
    if(retirement){badge.textContent='🔵 PROJECTION MODE';badge.classList.add('retirement-mode')}
    else if(scenario){badge.textContent='🟡 WHAT-IF MODE';badge.classList.add('scenario-mode')}
    else badge.textContent=window.__fireStatusText||'⏳ LOADING';
-   if(push){const url=new URL(location.href);url.searchParams.set('tab',retirement?'retirement':scenario?'scenario':'fire');history.replaceState(null,'',url)}
+   if(push){const url=new URL(location.href);url.searchParams.set('tab',id==='performancePanel'?'performance':retirement?'retirement':scenario?'scenario':'fire');history.replaceState(null,'',url)}
  }
  buttons.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.tab)));
- const wanted=new URLSearchParams(location.search).get('tab');activate(wanted==='retirement'?'retirementPanel':wanted==='scenario'?'scenarioPanel':'firePanel',false);
+ const wanted=new URLSearchParams(location.search).get('tab');activate(wanted==='performance'?'performancePanel':wanted==='retirement'?'retirementPanel':wanted==='scenario'?'scenarioPanel':'firePanel',false);
 }
 setupTabs();
 

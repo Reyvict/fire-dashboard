@@ -1,0 +1,31 @@
+@media(max-width:680px){.tabs{display:grid;grid-template-columns:1fr 1fr}.tabbtn{font-size:12px;padding:4px;line-height:1.2}}
+#performancePanel{font-variant-numeric:tabular-nums;--cool:#83acff;--up:#52dfa2}
+#performancePanel .card{margin-bottom:12px}
+#performancePanel h2{font-size:18px;margin:0 0 10px}
+#performancePanel p,#performancePanel label,#performancePanel small{color:#bbc6de;font-size:13px;line-height:1.55;margin:7px 0}
+#performancePanel button,#performancePanel select,#performancePanel .upload{cursor:pointer;background:#202c49;border:1px solid #394866;color:var(--text);border-radius:10px;font-family:inherit;font-weight:600;font-size:13px;padding:10px;min-height:40px;margin:0}
+#performancePanel .primary{background:#a9c5ff;color:#0c1429;font-weight:700}
+#performancePanel :focus-visible{outline:2px solid #92afff}
+#performancePanel .pfline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#performancePanel .pfline>*{min-width:0}
+#performancePanel .pfline>label{flex:1 1 133px}
+#performancePanel label select{display:block;width:100%}
+#performancePanel .pfgrid{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);margin:14px 0}
+#performancePanel .pfgrid>div{background:#0b1225a6;border-radius:12px;padding:12px;min-width:0}
+#performancePanel strong{display:block;font-size:clamp(16px,2.1vw,22px);margin-top:5px;letter-spacing:-.4px;overflow-wrap:anywhere}
+#performancePanel .gain{color:var(--up)}
+#performancePanel .loss{color:var(--red)}
+#performancePanel .flow{color:var(--cool)}
+#performancePanel .pending{color:var(--amber)}
+#performancePanel summary{font-weight:700;cursor:pointer;padding:6px 0}
+#performancePanel .scroll{overflow:auto}
+#performancePanel td,#performancePanel th{white-space:nowrap;text-align:right;padding:10px 8px}
+#performancePanel td:first-child,#performancePanel th:first-child{text-align:left;padding-left:0}
+#performancePanel .pfbar{display:flex;background:#303b59;border-radius:7px;overflow:hidden;height:12px;margin:10px 0}
+#performancePanel .pfbar i{background:var(--cool)}
+#performancePanel .pfbar b{background:var(--up)}
+#performancePanel .pfplot{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:8px;margin:15px 0;font-size:12px}
+#performancePanel .pftrack{background:#29334f;border-radius:4px;position:relative;height:9px;margin:4px 0}
+#performancePanel .pftrack i{display:block;position:absolute;height:100%;border-radius:4px}
+#performancePanel .pftrack:after{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #95a3c6}
+@media(max-width:720px){#performancePanel .pfgrid{grid-template-columns:1fr 1fr;gap:6px}#performancePanel .pfgrid>div{padding:9px}#performancePanel .card{padding:12px}}

@@ -12,6 +12,7 @@
 <div class="top"><div><h1>🔥 FIRE Hub</h1><div class="sub" id="updated"></div></div><div class="badge" id="status">🟢 ON TRACK</div></div>
 <nav class="tabs" aria-label="Dashboard sections">
   <button class="tabbtn active" id="fireTabBtn" type="button" data-tab="firePanel">🔥 FIRE Accumulation</button>
+  <button class="tabbtn" type="button" data-tab="performancePanel">📈 Investment Performance</button>
   <button class="tabbtn" id="scenarioTabBtn" type="button" data-tab="scenarioPanel">🧪 Scenario Lab</button>
   <button class="tabbtn" id="retirementTabBtn" type="button" data-tab="retirementPanel">🏖️ Retirement Spending</button>
 </nav>
@@ -99,6 +100,7 @@
 
 </div>
 
+<div id="performancePanel" class="tab-panel"><section class="card">Carregando histórico…</section></div>
 <div id="scenarioPanel" class="tab-panel">
   <div class="card" style="margin-bottom:10px">
     <div class="row">
@@ -465,5 +467,7 @@
 </main>
 <script src="retirement-engine.js"></script>
 <script src="retirement-client.js"></script>
-<script src="app.js"></script>
+<link rel="stylesheet" href="performance.css?v=1">
+<script src="performance.js?v=1"></script>
+<script src="app.js?v=perf1"></script>
 </body></html>

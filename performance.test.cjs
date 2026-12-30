@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const {measure,validate,xirr}=require('./performance.js');
+const a={date:'2025-01-01',etfs:1000,pension:1000,cash:0},b={date:'2026-01-01',etfs:1200,pension:1100,cash:0};
+const l={version:1,balances:[a,b],flows:[{date:b.date,key:'etfs',amount:100}],checks:[]};
+assert.equal(measure(l,a,b,'all').gain,null);
+l.checks.push({start:a.date,date:b.date});validate(l);
+const m=measure(l,a,b,'all');
+assert.equal(m.gain,200);assert.equal(m.net,100);assert.equal(m.rate,.1);
+assert.ok(Math.abs(m.irr-.1)<1e-8);
+assert.equal(measure(l,a,b,'pension').gain,100);
+l.flows.push({date:b.date,key:'cash',amount:-100});
+assert.equal(measure(l,a,b,'all').net,0);
+assert.equal(measure(l,a,b,'all').gain,300);
+assert.equal(xirr({date:a.date,v:100},{date:'2025-03-01',v:110},[]),null);
+assert.throws(()=>validate({...l,flows:[{date:'2026-02-31',key:'cash',amount:1}]}));
+assert.throws(()=>validate({...l,balances:[a,a]}));
+console.log('PASS returns, XIRR, transfer, scope, missing coverage, validation');
