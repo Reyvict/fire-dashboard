@@ -81,10 +81,19 @@ window.launchPerformance=d=>{
  </details>
  <section class="card"><div class="pfline"><h2 style="flex:1">Aportes e rendimentos</h2><select id="group" aria-label="Agrupamento"><option value="month">Mensal</option><option value="year">Anual</option></select></div>
  <div id="periods"></div></section>
+ <section class="card"><h2>Capital e resultado estimado</h2>
+ <small>29–30/12/2026 · Retrato histórico independente dos filtros · Sem Revolut</small>
+ <div class="pfgrid">${tile('Capital-base',euro(446165.61),'flow')}${tile('Diferença estimada',sign(221831.61),'gain')}${tile('Saldo analisado',euro(667997.22))}${tile('Parcela acima da base',pct(221831.61/667997.22))}</div>
+ <div class="pfbar"><i style="width:66.79%"></i><b style="flex:1"></b></div>
+ <div class="scroll"><table><thead><tr><th>Grupo</th><th>Capital-base</th><th>Diferença</th><th>Saldo</th></tr></thead><tbody>
+ ${[['DEGIRO',136821.68,178906.98],['Trading 212 pessoal',25600.80,43298.24],['Pensões (3 planos)',283743.13,445792]].map(([label,base,value])=>'<tr><td>'+label+'</td><td>'+euro(base)+'</td><td class="gain">'+sign(cents(value-base))+'</td><td>'+euro(value)+'</td></tr>').join('')}
+ </tbody></table></div>
+ <p>A base reúne custos das posições abertas, contribuições e transferências para os planos. As transferências podem incluir ganhos anteriores. A diferença inclui outros ajustes dos planos e não equivale à rentabilidade histórica anualizada.</p>
+ <details><summary>Critérios da reconstrução</summary><p>Trading 212 em 29/12, sem as carteiras de terceiros. O custo do fundo anterior foi mantido na substituição registrada a preço zero, com divisão proporcional da posição. DEGIRO e pensões consultadas em 30/12. Os saldos dos planos substituem a referência anterior apenas nesta análise. O extrato de movimentações em dólares não comprova o saldo da Revolut.</p></details></section>
  <section class="card"><h2>Posições abertas · DEGIRO</h2><small>Finary · ${br(cost.date)} · ${cost.count} posições em euros, sem caixa</small>
  <div class="pfgrid">${tile('Custo de aquisição',euro(cost.cost),'flow')}${tile('Ganho em aberto',sign(profit),color(profit))}${tile('Valor das posições',euro(cost.value))}${tile('Sobre o custo',pct(profit/cost.cost))}</div>
  <div class="pfbar"><i style="width:${100*Math.min(cost.cost,cost.value)/Math.max(cost.cost,cost.value)}%"></i><b style="flex:1;background:var(--${profit<0?'red':'up'})"></b></div>
- <p>Retrato histórico independente dos filtros. O custo das posições atuais pode incluir reinvestimentos e não mede os aportes desde o início. A Trading 212 tem custo incompleto e posições compartilhadas. O Finary informa apenas o saldo das pensões.</p></section>
+ <p>Retrato histórico independente dos filtros. O custo das posições atuais pode incluir reinvestimentos e não mede os aportes desde o início. A reconstrução acima usa os extratos das demais contas separadamente.</p></section>
  <details class="card"><summary>Como os cálculos funcionam</summary><p>O histórico comparável começa em 26/12/2026, quando a carteira passou a excluir os investimentos das crianças e incluir o caixa. A parcela pessoal da Trading 212 é estimada. Saldos anteriores exigem extratos corrigidos.</p>
  <p>Rendimento = saldo final − saldo inicial − aportes líquidos. O saldo inicial já inclui ganhos passados. Os fluxos são contabilizados após a data inicial até a data final, inclusive. Use saldos após as movimentações do dia. O plano de €4.300/mês é apenas uma projeção.</p>
  <p>A rentabilidade do período usa Dietz modificado, ponderando os fluxos pelos dias restantes. A XIRR anualizada usa as datas efetivas e só aparece com pelo menos 365 dias de capital investido e uma solução inequívoca. Traços indicam dados insuficientes ou cálculo indefinido.</p></details>`;
